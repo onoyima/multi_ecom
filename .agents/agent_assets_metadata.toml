@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "w0SIIcwjI3wIRVtvUTjNL"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "shopdrop app icon"
+
+[[generated]]
+id = "fOlw22Pip__szrx-YQs6r"
+uri = "file://artifacts/mobile/assets/images/hero_banner.png"
+type = "image"
+title = "marketplace hero banner"
+
+[[generated]]
+id = "-_rpCwR7Z4Z0lZc2Ptptl"
+uri = "file://artifacts/mobile/assets/images/categories.png"
+type = "image"
+title = "marketplace categories"
