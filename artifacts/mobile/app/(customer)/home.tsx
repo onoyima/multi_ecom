@@ -1,9 +1,12 @@
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
+  Dimensions,
   FlatList,
+  ImageBackground,
   Platform,
   ScrollView,
   StyleSheet,
@@ -17,6 +20,47 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { CATEGORIES, FEATURED_PRODUCTS, PRODUCTS, TRENDING_PRODUCTS, formatPrice } from "@/data/mockData";
 import { useColors } from "@/hooks/useColors";
+import { CATEGORY_IMAGES } from "@/constants/images";
+
+const { width } = Dimensions.get("window");
+const CAT_CARD_W = 140;
+
+type CatImageKey = keyof typeof CATEGORY_IMAGES;
+
+const CAT_IMAGE_MAP: Record<string, CatImageKey> = {
+  Fashion: "fashion",
+  Electronics: "electronics",
+  Beauty: "beauty",
+  Home: "home",
+  Food: "food",
+};
+
+const BANNERS = [
+  {
+    title: "Elevated\nStreetwear",
+    sub: "New arrivals. Up to 40% off.",
+    cta: "Shop Fashion",
+    cat: "Fashion",
+    image: CATEGORY_IMAGES.fashion,
+    overlay: "rgba(0,0,0,0.45)",
+  },
+  {
+    title: "Latest Tech\nGadgets",
+    sub: "iPhone 15, smartwatches & more.",
+    cta: "Shop Electronics",
+    cat: "Electronics",
+    image: CATEGORY_IMAGES.electronics,
+    overlay: "rgba(0,0,30,0.55)",
+  },
+  {
+    title: "Glow Up\nSkincare",
+    sub: "Premium beauty — AI picks for you.",
+    cta: "Shop Beauty",
+    cat: "Beauty",
+    image: CATEGORY_IMAGES.beauty,
+    overlay: "rgba(60,0,60,0.4)",
+  },
+];
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -25,45 +69,42 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const { addItem, totalItems } = useCart();
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
+  const [activeBanner, setActiveBanner] = useState(0);
   const topPad = Platform.OS === "web" ? 80 : insets.top;
 
   const filteredProducts = selectedCat
     ? PRODUCTS.filter((p) => p.category === selectedCat)
     : PRODUCTS;
 
+  const banner = BANNERS[activeBanner];
+
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 80 }}
+      contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 100 }}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
-      <View style={[styles.header, { paddingTop: topPad + 16 }]}>
+      <View style={[styles.header, { paddingTop: topPad + 16, backgroundColor: colors.background }]}>
         <View>
-          <Text style={[styles.greeting, { color: colors.mutedForeground }]}>
-            Good morning
-          </Text>
+          <Text style={[styles.greeting, { color: colors.mutedForeground }]}>Good morning 👋</Text>
           <Text style={[styles.userName, { color: colors.foreground }]}>
-            {user?.name?.split(" ")[0] ?? "Shopper"} 👋
+            {user?.name?.split(" ")[0] ?? "Shopper"}
           </Text>
         </View>
         <View style={styles.headerRight}>
           <TouchableOpacity
             style={[styles.iconBtn, { backgroundColor: colors.muted }]}
-            onPress={() => router.push("/ai-chat")}
+            onPress={() => router.push("/notifications")}
           >
-            <Feather name="cpu" size={20} color={colors.primary} />
+            <Feather name="bell" size={20} color={colors.foreground} />
+            <View style={[styles.notifDot, { backgroundColor: colors.accent }]} />
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.iconBtn, { backgroundColor: colors.muted }]}
-            onPress={() => router.push("/(customer)/cart")}
+            style={[styles.iconBtn, { backgroundColor: colors.primary }]}
+            onPress={() => router.push("/ai-chat")}
           >
-            <Feather name="shopping-cart" size={20} color={colors.foreground} />
-            {totalItems > 0 && (
-              <View style={[styles.cartBadge, { backgroundColor: colors.accent }]}>
-                <Text style={styles.cartBadgeText}>{totalItems}</Text>
-              </View>
-            )}
+            <Feather name="cpu" size={20} color="#fff" />
           </TouchableOpacity>
         </View>
       </View>
@@ -83,66 +124,182 @@ export default function HomeScreen() {
         </View>
       </TouchableOpacity>
 
-      {/* Hero Banner */}
-      <View style={[styles.heroBanner, { backgroundColor: colors.primary }]}>
-        <View style={styles.heroContent}>
-          <View style={[styles.heroBadge, { backgroundColor: colors.accent }]}>
-            <Text style={styles.heroBadgeText}>🔥 Flash Sale</Text>
-          </View>
-          <Text style={styles.heroTitle}>Up to 40% Off{"\n"}Fashion & Shoes</Text>
-          <TouchableOpacity
-            style={styles.heroBtn}
-            onPress={() => {
-              setSelectedCat("Fashion");
-            }}
+      {/* Hero Banner — real image */}
+      <View style={styles.bannerWrap}>
+        <TouchableOpacity
+          activeOpacity={0.95}
+          onPress={() => setSelectedCat(banner.cat)}
+          style={styles.bannerCard}
+        >
+          <ImageBackground
+            source={banner.image}
+            style={styles.bannerBg}
+            imageStyle={{ borderRadius: 20 }}
+            resizeMode="cover"
           >
-            <Text style={styles.heroBtnText}>Shop Now</Text>
-            <Feather name="arrow-right" size={14} color={colors.primary} />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.heroDecorations}>
-          <View style={[styles.heroCircle, styles.heroCircle1, { backgroundColor: "rgba(255,255,255,0.1)" }]} />
-          <View style={[styles.heroCircle, styles.heroCircle2, { backgroundColor: "rgba(255,255,255,0.06)" }]} />
+            <LinearGradient
+              colors={[banner.overlay, "transparent"]}
+              start={{ x: 0, y: 1 }}
+              end={{ x: 0, y: 0 }}
+              style={styles.bannerGradient}
+            >
+              <View style={[styles.flashBadge, { backgroundColor: colors.accent }]}>
+                <Text style={styles.flashText}>🔥 Flash Sale</Text>
+              </View>
+              <Text style={styles.bannerTitle}>{banner.title}</Text>
+              <Text style={styles.bannerSub}>{banner.sub}</Text>
+              <View style={styles.bannerCta}>
+                <Text style={styles.bannerCtaText}>{banner.cta}</Text>
+                <Feather name="arrow-right" size={14} color="#fff" />
+              </View>
+            </LinearGradient>
+          </ImageBackground>
+        </TouchableOpacity>
+
+        {/* Dots */}
+        <View style={styles.dots}>
+          {BANNERS.map((_, i) => (
+            <TouchableOpacity
+              key={i}
+              onPress={() => setActiveBanner(i)}
+              style={[
+                styles.dot,
+                {
+                  backgroundColor: i === activeBanner ? colors.primary : colors.border,
+                  width: i === activeBanner ? 20 : 7,
+                },
+              ]}
+            />
+          ))}
         </View>
       </View>
 
-      {/* Categories */}
+      {/* Categories — image cards */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Categories</Text>
-          <TouchableOpacity>
-            <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Shop by Category</Text>
+          <TouchableOpacity onPress={() => setSelectedCat(null)}>
+            <Text style={[styles.seeAll, { color: colors.primary }]}>All</Text>
           </TouchableOpacity>
         </View>
+
         <FlatList
           data={CATEGORIES}
           horizontal
           showsHorizontalScrollIndicator={false}
           keyExtractor={(i) => i.id}
           contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={[
-                styles.catPill,
-                {
-                  backgroundColor: selectedCat === item.name ? colors.primary : colors.card,
-                  borderColor: selectedCat === item.name ? colors.primary : colors.border,
-                },
-              ]}
-              onPress={() => setSelectedCat(selectedCat === item.name ? null : item.name)}
-            >
-              <Ionicons name={item.icon as any} size={16} color={selectedCat === item.name ? "#fff" : item.color} />
-              <Text
-                style={[
-                  styles.catText,
-                  { color: selectedCat === item.name ? "#fff" : colors.foreground },
-                ]}
+          renderItem={({ item }) => {
+            const imgKey = CAT_IMAGE_MAP[item.name];
+            const isActive = selectedCat === item.name;
+            return (
+              <TouchableOpacity
+                style={[styles.catCard, { borderColor: isActive ? colors.primary : "transparent" }]}
+                onPress={() => setSelectedCat(isActive ? null : item.name)}
               >
-                {item.name}
-              </Text>
-            </TouchableOpacity>
-          )}
+                {imgKey ? (
+                  <ImageBackground
+                    source={CATEGORY_IMAGES[imgKey]}
+                    style={styles.catCardBg}
+                    imageStyle={{ borderRadius: 14 }}
+                    resizeMode="cover"
+                  >
+                    <LinearGradient
+                      colors={["rgba(0,0,0,0.45)", "transparent"]}
+                      start={{ x: 0, y: 1 }}
+                      end={{ x: 0, y: 0 }}
+                      style={styles.catCardGrad}
+                    >
+                      {isActive && (
+                        <View style={[styles.catCheckBadge, { backgroundColor: colors.primary }]}>
+                          <Feather name="check" size={10} color="#fff" />
+                        </View>
+                      )}
+                      <Text style={styles.catCardText}>{item.name}</Text>
+                    </LinearGradient>
+                  </ImageBackground>
+                ) : (
+                  <View style={[styles.catCardBg, { backgroundColor: item.color + "22", borderRadius: 14, alignItems: "center", justifyContent: "flex-end", paddingBottom: 8 }]}>
+                    <Ionicons name={item.icon as any} size={26} color={item.color} style={{ marginBottom: 4 }} />
+                    <Text style={[styles.catCardTextAlt, { color: colors.foreground }]}>{item.name}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          }}
         />
+      </View>
+
+      {/* Category image feature grid (Fashion + Electronics + Beauty) */}
+      <View style={[styles.section, { paddingHorizontal: 20 }]}>
+        <View style={styles.featGrid}>
+          {/* Large left — home */}
+          <TouchableOpacity
+            style={[styles.featLarge, { borderColor: colors.border }]}
+            onPress={() => setSelectedCat("Home")}
+          >
+            <ImageBackground
+              source={CATEGORY_IMAGES.home}
+              style={{ flex: 1 }}
+              imageStyle={{ borderRadius: 16 }}
+              resizeMode="cover"
+            >
+              <LinearGradient
+                colors={["rgba(0,0,0,0.5)", "transparent"]}
+                start={{ x: 0, y: 1 }}
+                end={{ x: 0, y: 0.3 }}
+                style={styles.featOverlay}
+              >
+                <Text style={styles.featLabel}>Home &{"\n"}Living</Text>
+              </LinearGradient>
+            </ImageBackground>
+          </TouchableOpacity>
+
+          {/* Right column — food + electronics */}
+          <View style={styles.featCol}>
+            <TouchableOpacity
+              style={[styles.featSmall, { borderColor: colors.border }]}
+              onPress={() => setSelectedCat("Food")}
+            >
+              <ImageBackground
+                source={CATEGORY_IMAGES.food}
+                style={{ flex: 1 }}
+                imageStyle={{ borderRadius: 16 }}
+                resizeMode="cover"
+              >
+                <LinearGradient
+                  colors={["rgba(0,0,0,0.5)", "transparent"]}
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 0, y: 0 }}
+                  style={styles.featOverlay}
+                >
+                  <Text style={styles.featLabel}>Food</Text>
+                </LinearGradient>
+              </ImageBackground>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.featSmall, { borderColor: colors.border }]}
+              onPress={() => setSelectedCat("Electronics")}
+            >
+              <ImageBackground
+                source={CATEGORY_IMAGES.electronics}
+                style={{ flex: 1 }}
+                imageStyle={{ borderRadius: 16 }}
+                resizeMode="cover"
+              >
+                <LinearGradient
+                  colors={["rgba(0,0,0,0.6)", "transparent"]}
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 0, y: 0 }}
+                  style={styles.featOverlay}
+                >
+                  <Text style={styles.featLabel}>Electronics</Text>
+                </LinearGradient>
+              </ImageBackground>
+            </TouchableOpacity>
+          </View>
+        </View>
       </View>
 
       {/* Trending */}
@@ -150,7 +307,7 @@ export default function HomeScreen() {
         <View style={styles.sectionHeader}>
           <View style={styles.sectionTitleRow}>
             <Feather name="trending-up" size={16} color={colors.accent} />
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Trending</Text>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Trending Now</Text>
           </View>
           <TouchableOpacity>
             <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
@@ -166,31 +323,32 @@ export default function HomeScreen() {
             <ProductCard
               product={item}
               onAddToCart={(p) =>
-                addItem({
-                  productId: p.id, title: p.title, price: p.price,
-                  quantity: 1, image: p.image, vendorName: p.vendorName,
-                })
+                addItem({ productId: p.id, title: p.title, price: p.price, quantity: 1, image: p.image, vendorName: p.vendorName })
               }
             />
           )}
         />
       </View>
 
-      {/* AI Pick */}
-      <View style={[styles.aiPickBanner, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      {/* AI Pick banner */}
+      <View style={[styles.aiPickBanner, { backgroundColor: colors.primary + "12", borderColor: colors.primary + "30" }]}>
         <View style={styles.aiPickLeft}>
-          <View style={[styles.aiPickIcon, { backgroundColor: colors.primary }]}>
+          <LinearGradient colors={["#5B4EFF", "#7C3AED"]} style={styles.aiPickIcon}>
             <Feather name="cpu" size={18} color="#fff" />
-          </View>
+          </LinearGradient>
           <View>
             <Text style={[styles.aiPickTitle, { color: colors.foreground }]}>AI Picks for You</Text>
             <Text style={[styles.aiPickSub, { color: colors.mutedForeground }]}>
-              Based on your browsing history
+              Personalized based on your browsing
             </Text>
           </View>
         </View>
-        <TouchableOpacity onPress={() => router.push("/ai-chat")}>
-          <Feather name="arrow-right" size={20} color={colors.primary} />
+        <TouchableOpacity
+          style={[styles.aiPickBtn, { backgroundColor: colors.primary }]}
+          onPress={() => router.push("/ai-chat")}
+        >
+          <Text style={styles.aiPickBtnText}>Chat AI</Text>
+          <Feather name="arrow-right" size={13} color="#fff" />
         </TouchableOpacity>
       </View>
 
@@ -200,6 +358,11 @@ export default function HomeScreen() {
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
             {selectedCat ? `${selectedCat} Products` : "Featured for You"}
           </Text>
+          {selectedCat && (
+            <TouchableOpacity onPress={() => setSelectedCat(null)}>
+              <Text style={[styles.seeAll, { color: colors.accent }]}>Clear</Text>
+            </TouchableOpacity>
+          )}
         </View>
         <View style={styles.productGrid}>
           {(selectedCat ? filteredProducts : FEATURED_PRODUCTS).map((item) => (
@@ -207,10 +370,7 @@ export default function HomeScreen() {
               key={item.id}
               product={item}
               onAddToCart={(p) =>
-                addItem({
-                  productId: p.id, title: p.title, price: p.price,
-                  quantity: 1, image: p.image, vendorName: p.vendorName,
-                })
+                addItem({ productId: p.id, title: p.title, price: p.price, quantity: 1, image: p.image, vendorName: p.vendorName })
               }
             />
           ))}
@@ -238,21 +398,19 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    paddingHorizontal: 20, paddingBottom: 16,
+    paddingHorizontal: 20, paddingBottom: 14,
   },
   greeting: { fontSize: 13 },
-  userName: { fontSize: 22, fontWeight: "700" as const },
+  userName: { fontSize: 22, fontWeight: "700" },
   headerRight: { flexDirection: "row", gap: 10 },
   iconBtn: {
     width: 42, height: 42, borderRadius: 12,
     alignItems: "center", justifyContent: "center", position: "relative",
   },
-  cartBadge: {
-    position: "absolute", top: -4, right: -4,
-    width: 18, height: 18, borderRadius: 9,
-    alignItems: "center", justifyContent: "center",
+  notifDot: {
+    position: "absolute", top: 9, right: 9,
+    width: 8, height: 8, borderRadius: 4,
   },
-  cartBadgeText: { color: "#fff", fontSize: 10, fontWeight: "700" as const },
   searchTrigger: {
     flexDirection: "row", alignItems: "center", gap: 10,
     marginHorizontal: 20, borderRadius: 14, borderWidth: 1,
@@ -263,53 +421,77 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 4,
     paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8,
   },
-  aiPillText: { fontSize: 11, fontWeight: "600" as const },
-  heroBanner: {
-    marginHorizontal: 20, borderRadius: 18, padding: 24,
-    marginBottom: 24, overflow: "hidden", position: "relative",
+  aiPillText: { fontSize: 11, fontWeight: "600" },
+  bannerWrap: { marginHorizontal: 20, marginBottom: 8 },
+  bannerCard: { borderRadius: 20, overflow: "hidden", height: 200 },
+  bannerBg: { width: "100%", height: "100%" },
+  bannerGradient: {
+    flex: 1, borderRadius: 20, padding: 20,
+    justifyContent: "flex-end",
   },
-  heroContent: { zIndex: 1 },
-  heroBadge: {
-    alignSelf: "flex-start", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 10,
+  flashBadge: {
+    alignSelf: "flex-start", borderRadius: 8,
+    paddingHorizontal: 10, paddingVertical: 4, marginBottom: 8,
   },
-  heroBadgeText: { color: "#fff", fontSize: 12, fontWeight: "600" as const },
-  heroTitle: { fontSize: 24, fontWeight: "700" as const, color: "#fff", lineHeight: 30, marginBottom: 16 },
-  heroBtn: {
+  flashText: { color: "#fff", fontSize: 12, fontWeight: "600" },
+  bannerTitle: { fontSize: 24, fontWeight: "800", color: "#fff", lineHeight: 28, marginBottom: 4 },
+  bannerSub: { fontSize: 13, color: "rgba(255,255,255,0.85)", marginBottom: 12 },
+  bannerCta: {
     flexDirection: "row", alignItems: "center", gap: 6,
-    backgroundColor: "#fff", alignSelf: "flex-start",
-    paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10,
+    backgroundColor: "rgba(255,255,255,0.2)", alignSelf: "flex-start",
+    paddingHorizontal: 14, paddingVertical: 7, borderRadius: 10,
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.3)",
   },
-  heroBtnText: { fontSize: 13, fontWeight: "600" as const, color: "#5B4EFF" },
-  heroDecorations: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
-  heroCircle: { position: "absolute", borderRadius: 999 },
-  heroCircle1: { width: 200, height: 200, right: -50, top: -60 },
-  heroCircle2: { width: 140, height: 140, right: 20, bottom: -40 },
+  bannerCtaText: { color: "#fff", fontSize: 13, fontWeight: "700" },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 5, marginTop: 10, marginBottom: 8 },
+  dot: { height: 7, borderRadius: 4 },
   section: { marginBottom: 24 },
   sectionHeader: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     paddingHorizontal: 20, marginBottom: 14,
   },
   sectionTitleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  sectionTitle: { fontSize: 18, fontWeight: "700" as const },
-  seeAll: { fontSize: 13, fontWeight: "600" as const },
-  catPill: {
-    flexDirection: "row", alignItems: "center", gap: 6,
-    paddingHorizontal: 14, paddingVertical: 9, borderRadius: 100,
-    borderWidth: 1,
+  sectionTitle: { fontSize: 18, fontWeight: "700" },
+  seeAll: { fontSize: 13, fontWeight: "600" },
+  catCard: {
+    width: CAT_CARD_W, height: 90, borderRadius: 16,
+    overflow: "hidden", borderWidth: 2,
   },
-  catText: { fontSize: 13, fontWeight: "500" as const },
+  catCardBg: { width: CAT_CARD_W - 4, height: 86, borderRadius: 14 },
+  catCardGrad: {
+    flex: 1, borderRadius: 14,
+    justifyContent: "flex-end", padding: 8, position: "relative",
+  },
+  catCheckBadge: {
+    position: "absolute", top: 6, right: 6,
+    width: 18, height: 18, borderRadius: 9,
+    alignItems: "center", justifyContent: "center",
+  },
+  catCardText: { color: "#fff", fontSize: 13, fontWeight: "700" },
+  catCardTextAlt: { fontSize: 12, fontWeight: "600" },
+  featGrid: { flexDirection: "row", gap: 10, height: 200 },
+  featLarge: { flex: 1.1, borderRadius: 16, overflow: "hidden" },
+  featCol: { flex: 0.9, gap: 10 },
+  featSmall: { flex: 1, borderRadius: 16, overflow: "hidden" },
+  featOverlay: { flex: 1, borderRadius: 16, justifyContent: "flex-end", padding: 10 },
+  featLabel: { color: "#fff", fontSize: 14, fontWeight: "700", lineHeight: 20 },
   aiPickBanner: {
     marginHorizontal: 20, marginBottom: 24, borderRadius: 16,
     padding: 16, flexDirection: "row", alignItems: "center",
     justifyContent: "space-between", borderWidth: 1,
   },
-  aiPickLeft: { flexDirection: "row", alignItems: "center", gap: 12 },
+  aiPickLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   aiPickIcon: {
     width: 42, height: 42, borderRadius: 12,
     alignItems: "center", justifyContent: "center",
   },
-  aiPickTitle: { fontSize: 15, fontWeight: "600" as const },
-  aiPickSub: { fontSize: 12, marginTop: 2 },
+  aiPickTitle: { fontSize: 15, fontWeight: "600" },
+  aiPickSub: { fontSize: 11, marginTop: 2 },
+  aiPickBtn: {
+    flexDirection: "row", alignItems: "center", gap: 4,
+    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10,
+  },
+  aiPickBtnText: { color: "#fff", fontSize: 12, fontWeight: "700" },
   productGrid: {
     flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 20, gap: 12,
   },

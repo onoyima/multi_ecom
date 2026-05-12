@@ -35,38 +35,27 @@ export default function VendorTabLayout() {
     >
       <Tabs.Screen
         name="dashboard"
-        options={{
-          title: "Dashboard",
-          tabBarIcon: ({ color }) => <Feather name="bar-chart-2" size={22} color={color} />,
-        }}
+        options={{ title: "Dashboard", tabBarIcon: ({ color }) => <Feather name="bar-chart-2" size={22} color={color} /> }}
       />
       <Tabs.Screen
         name="products"
-        options={{
-          title: "Products",
-          tabBarIcon: ({ color }) => <Feather name="box" size={22} color={color} />,
-        }}
+        options={{ title: "Products", tabBarIcon: ({ color }) => <Feather name="box" size={22} color={color} /> }}
+      />
+      <Tabs.Screen
+        name="dropshipping"
+        options={{ title: "Import", tabBarIcon: ({ color }) => <Feather name="download-cloud" size={22} color={color} /> }}
       />
       <Tabs.Screen
         name="orders"
-        options={{
-          title: "Orders",
-          tabBarIcon: ({ color }) => <Feather name="shopping-bag" size={22} color={color} />,
-        }}
+        options={{ title: "Orders", tabBarIcon: ({ color }) => <Feather name="shopping-bag" size={22} color={color} /> }}
       />
       <Tabs.Screen
         name="earnings"
-        options={{
-          title: "Earnings",
-          tabBarIcon: ({ color }) => <Feather name="dollar-sign" size={22} color={color} />,
-        }}
+        options={{ title: "Earnings", tabBarIcon: ({ color }) => <Feather name="dollar-sign" size={22} color={color} /> }}
       />
       <Tabs.Screen
         name="profile"
-        options={{
-          title: "Account",
-          tabBarIcon: ({ color }) => <Feather name="user" size={22} color={color} />,
-        }}
+        options={{ title: "Account", tabBarIcon: ({ color }) => <Feather name="user" size={22} color={color} /> }}
       />
     </Tabs>
   );

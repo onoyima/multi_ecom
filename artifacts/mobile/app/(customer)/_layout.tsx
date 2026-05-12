@@ -63,6 +63,13 @@ export default function CustomerTabLayout() {
         }}
       />
       <Tabs.Screen
+        name="wishlist"
+        options={{
+          title: "Wishlist",
+          tabBarIcon: ({ color }) => <Feather name="heart" size={22} color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="orders"
         options={{
           title: "Orders",
