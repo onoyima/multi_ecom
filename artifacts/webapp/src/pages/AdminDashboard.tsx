@@ -22,6 +22,10 @@ const SIDEBAR_ITEMS = [
   { key: "users", label: "Users", icon: Users },
   { key: "disputes", label: "Disputes", icon: ShieldCheck },
   { key: "orders", label: "Orders", icon: Package },
+  { key: "fraud", label: "Fraud Monitoring", icon: ShieldCheck, isRoute: true },
+  { key: "commissions", label: "Commissions", icon: DollarSign, isRoute: true },
+  { key: "escrow", label: "Escrow", icon: Package, isRoute: true },
+  { key: "payouts", label: "Payouts", icon: DollarSign, isRoute: true },
 ];
 
 const MONTHS = ["Dec", "Jan", "Feb", "Mar", "Apr", "May"];
@@ -81,6 +85,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (path: string) => v
                 onClick={() => {
                   setSidebarOpen(false);
                   if (item.isExternal) onNavigate("/marketplace");
+                  else if ((item as any).isRoute) onNavigate(`/${item.key}`);
                   else setTab(item.key);
                 }}
                 className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${

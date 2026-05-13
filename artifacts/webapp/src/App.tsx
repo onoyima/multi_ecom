@@ -17,6 +17,14 @@ import { AdminDashboard } from "@/pages/AdminDashboard";
 import { Wallet } from "@/pages/Wallet";
 import { Orders } from "@/pages/Orders";
 import { AiChat } from "@/pages/AiChat";
+import { Dropshipping } from "@/pages/Dropshipping";
+import { AddProduct } from "@/pages/AddProduct";
+import { SellerEarnings } from "@/pages/SellerEarnings";
+import { FraudDetection } from "@/pages/FraudDetection";
+import { CommissionManagement } from "@/pages/CommissionManagement";
+import { Escrow } from "@/pages/Escrow";
+import { Payouts } from "@/pages/Payouts";
+import { VendorOrders } from "@/pages/VendorOrders";
 import { Notifications } from "@/pages/Notifications";
 import { Help } from "@/pages/Help";
 import { Coupons } from "@/pages/Coupons";
@@ -28,7 +36,11 @@ type Page =
   | { name: "cart" } | { name: "vendor" } | { name: "admin" }
   | { name: "wallet" } | { name: "orders" }
   | { name: "ai-chat" } | { name: "notifications" } | { name: "help" }
-  | { name: "coupons" } | { name: "wishlist" };
+  | { name: "coupons" } | { name: "wishlist" }
+  | { name: "dropshipping" } | { name: "add-product" }
+  | { name: "earnings" } | { name: "fraud" }
+  | { name: "commissions" } | { name: "escrow" }
+  | { name: "payouts" } | { name: "vendor-orders" };
 
 function AppContent() {
   const [page, setPage] = useState<Page>(() => {
@@ -68,6 +80,14 @@ function AppContent() {
     else if (path === "/help") setPage({ name: "help" });
     else if (path === "/coupons") setPage({ name: "coupons" });
     else if (path === "/wishlist") setPage({ name: "wishlist" });
+    else if (path === "/dropshipping") setPage({ name: "dropshipping" });
+    else if (path === "/add-product") setPage({ name: "add-product" });
+    else if (path === "/earnings") setPage({ name: "earnings" });
+    else if (path === "/fraud") setPage({ name: "fraud" });
+    else if (path === "/commissions") setPage({ name: "commissions" });
+    else if (path === "/escrow") setPage({ name: "escrow" });
+    else if (path === "/payouts") setPage({ name: "payouts" });
+    else if (path === "/vendor-orders") setPage({ name: "vendor-orders" });
     else if (path.startsWith("/product/")) setPage({ name: "product", id: path.replace("/product/", "") });
   };
 
@@ -88,6 +108,14 @@ function AppContent() {
       case "help": return <Help onNavigate={navigate} />;
       case "coupons": return <Coupons onNavigate={navigate} />;
       case "wishlist": return <Wishlist onNavigate={navigate} />;
+      case "dropshipping": return <Dropshipping onNavigate={navigate} />;
+      case "add-product": return <AddProduct onNavigate={navigate} />;
+      case "earnings": return <SellerEarnings onNavigate={navigate} />;
+      case "fraud": return <FraudDetection onNavigate={navigate} />;
+      case "commissions": return <CommissionManagement onNavigate={navigate} />;
+      case "escrow": return <Escrow onNavigate={navigate} />;
+      case "payouts": return <Payouts onNavigate={navigate} />;
+      case "vendor-orders": return <VendorOrders onNavigate={navigate} />;
     }
   };
 

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import {
   TrendingUp, ShoppingBag, Box, Star, DollarSign, Package, Plus, AlertTriangle,
   MapPin, BarChart3, ArrowUpRight, Settings, Upload, Truck, LayoutDashboard,
-  LogOut, Menu, X, Bell, MessageCircle
+  LogOut, Menu, X, Bell
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,9 +19,11 @@ import { toast } from "sonner";
 const SIDEBAR_ITEMS = [
   { key: "overview", label: "Dashboard", icon: LayoutDashboard },
   { key: "marketplace", label: "Marketplace", icon: ShoppingBag, isExternal: true },
+  { key: "dropshipping", label: "Dropshipping Import", icon: ShoppingBag, isRoute: true },
+  { key: "add-product", label: "Add Product", icon: Plus, isRoute: true },
   { key: "products", label: "Products", icon: Box },
-  { key: "orders", label: "Orders", icon: Package },
-  { key: "analytics", label: "Analytics", icon: BarChart3 },
+  { key: "vendor-orders", label: "Orders", icon: Package, isRoute: true },
+  { key: "earnings", label: "Earnings", icon: DollarSign, isRoute: true },
 ];
 
 const MONTHS = ["Dec", "Jan", "Feb", "Mar", "Apr", "May"];
@@ -81,6 +83,7 @@ export function VendorDashboard({ onNavigate }: { onNavigate: (path: string) => 
                 onClick={() => {
                   setSidebarOpen(false);
                   if (item.isExternal) onNavigate("/marketplace");
+                  else if ((item as any).isRoute) onNavigate(`/${item.key}`);
                   else setTab(item.key);
                 }}
                 className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
