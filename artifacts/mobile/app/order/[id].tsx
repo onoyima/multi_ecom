@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import React from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { OrderStatusBadge } from "@/components/Badge";
@@ -11,6 +11,7 @@ const STEPS = ["pending", "confirmed", "processing", "shipped", "delivered"];
 
 export default function OrderDetailScreen() {
   const colors = useColors();
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const order = MOCK_ORDERS.find((o) => o.id === id);
 
@@ -70,7 +71,7 @@ export default function OrderDetailScreen() {
               <Text style={[styles.trackingCarrier, { color: colors.foreground }]}>{order.carrier}</Text>
               <Text style={[styles.trackingNumber, { color: colors.mutedForeground }]}>{order.trackingNumber}</Text>
             </View>
-            <TouchableOpacity style={[styles.trackBtn, { backgroundColor: colors.primary }]}>
+            <TouchableOpacity style={[styles.trackBtn, { backgroundColor: colors.primary }]} onPress={() => router.push(`/tracking/${order.id}`)}>
               <Text style={styles.trackBtnText}>Track</Text>
             </TouchableOpacity>
           </View>
@@ -132,15 +133,27 @@ export default function OrderDetailScreen() {
       {/* Actions */}
       <View style={styles.actions}>
         {order.status === "delivered" && (
-          <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]}>
-            <Feather name="star" size={16} color="#fff" />
-            <Text style={styles.actionBtnText}>Write a Review</Text>
-          </TouchableOpacity>
+          <>
+            <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => router.push(`/review/${order.id}`)}>
+              <Feather name="star" size={16} color="#fff" />
+              <Text style={styles.actionBtnText}>Write a Review</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.warning }]} onPress={() => router.push(`/return/${order.id}`)}>
+              <Feather name="rotate-ccw" size={16} color="#fff" />
+              <Text style={styles.actionBtnText}>Return / Refund</Text>
+            </TouchableOpacity>
+          </>
         )}
         {["pending", "confirmed"].includes(order.status) && (
           <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.destructive }]}>
             <Feather name="x-circle" size={16} color="#fff" />
             <Text style={styles.actionBtnText}>Cancel Order</Text>
+          </TouchableOpacity>
+        )}
+        {order.status === "shipped" && (
+          <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => router.push(`/tracking/${order.id}`)}>
+            <Feather name="truck" size={16} color="#fff" />
+            <Text style={styles.actionBtnText}>Track Live</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.muted }]}>

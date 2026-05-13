@@ -28,6 +28,7 @@ export interface Order {
   estimatedDelivery?: string;
   shippingAddress: string;
   paymentMethod: string;
+  shippingFee?: number;
 }
 
 export interface Category {

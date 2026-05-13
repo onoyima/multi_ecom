@@ -38,11 +38,8 @@ export default function CheckoutScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       clearCart();
       setLoading(false);
-      Alert.alert(
-        "Order Placed!",
-        "Your order has been placed successfully. We'll notify you when it's confirmed.",
-        [{ text: "View Orders", onPress: () => router.replace("/(customer)/orders") }]
-      );
+      const orderId = `ord-${Date.now().toString().slice(-6)}`;
+      router.replace(`/order-success/${orderId}?total=${total}`);
     }, 1800);
   };
 
@@ -63,7 +60,7 @@ export default function CheckoutScreen() {
               placeholderTextColor={colors.mutedForeground}
             />
           </View>
-          <TouchableOpacity style={styles.savedBtn}>
+          <TouchableOpacity style={styles.savedBtn} onPress={() => router.push("/addresses")}>
             <Feather name="bookmark" size={14} color={colors.primary} />
             <Text style={[styles.savedBtnText, { color: colors.primary }]}>Use saved address</Text>
           </TouchableOpacity>

@@ -1,8 +1,10 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useEffect, useRef } from "react";
 import {
+  Alert,
   Animated,
   Dimensions,
   Platform,
@@ -25,6 +27,18 @@ const FEATURES = [
 export default function WelcomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+
+  const handleGuest = async () => {
+    const guestUser = {
+      id: "guest_" + Date.now(),
+      name: "Guest",
+      email: "guest@shopdrop.app",
+      role: "customer" as const,
+      walletBalance: 0,
+    };
+    await AsyncStorage.setItem("@auth_user", JSON.stringify(guestUser));
+    router.replace("/");
+  };
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(40)).current;
 
@@ -83,6 +97,15 @@ export default function WelcomeScreen() {
             <Text style={styles.secondaryBtnText}>Sign In</Text>
           </TouchableOpacity>
 
+          <TouchableOpacity
+            style={styles.guestBtn}
+            onPress={handleGuest}
+            activeOpacity={0.85}
+          >
+            <Feather name="user-plus" size={16} color="rgba(255,255,255,0.7)" />
+            <Text style={styles.guestBtnText}>Continue as Guest</Text>
+          </TouchableOpacity>
+
           <Text style={styles.demoHint}>
             Demo: customer@demo.com or vendor@demo.com
           </Text>
@@ -138,6 +161,13 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.08)",
   },
   secondaryBtnText: { fontSize: 16, fontWeight: "600" as const, color: "#fff" },
+  guestBtn: {
+    flexDirection: "row", alignItems: "center", justifyContent: "center",
+    gap: 8, height: 48,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
+  },
+  guestBtnText: { fontSize: 14, fontWeight: "500" as const, color: "rgba(255,255,255,0.7)" },
   demoHint: {
     textAlign: "center", fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 4,
   },

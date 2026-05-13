@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ProductCard } from "@/components/ProductCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
+import { useRecentlyViewed } from "@/contexts/RecentlyViewedContext";
 import { CATEGORIES, FEATURED_PRODUCTS, PRODUCTS, TRENDING_PRODUCTS, formatPrice } from "@/data/mockData";
 import { useColors } from "@/hooks/useColors";
 import { CATEGORY_IMAGES } from "@/constants/images";
@@ -68,6 +69,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { addItem, totalItems } = useCart();
+  const { items: recentlyViewed } = useRecentlyViewed();
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [activeBanner, setActiveBanner] = useState(0);
   const topPad = Platform.OS === "web" ? 80 : insets.top;
@@ -143,9 +145,12 @@ export default function HomeScreen() {
               end={{ x: 0, y: 0 }}
               style={styles.bannerGradient}
             >
-              <View style={[styles.flashBadge, { backgroundColor: colors.accent }]}>
+              <TouchableOpacity
+                style={[styles.flashBadge, { backgroundColor: colors.accent }]}
+                onPress={(e) => { e.stopPropagation(); router.push("/flash-sales"); }}
+              >
                 <Text style={styles.flashText}>🔥 Flash Sale</Text>
-              </View>
+              </TouchableOpacity>
               <Text style={styles.bannerTitle}>{banner.title}</Text>
               <Text style={styles.bannerSub}>{banner.sub}</Text>
               <View style={styles.bannerCta}>
@@ -329,6 +334,37 @@ export default function HomeScreen() {
           )}
         />
       </View>
+
+      {/* Recently Viewed */}
+      {recentlyViewed.length > 0 && (
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionTitleRow}>
+              <Feather name="clock" size={16} color={colors.primary} />
+              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Recently Viewed</Text>
+            </View>
+            <TouchableOpacity onPress={() => router.push("/recently-viewed")}>
+              <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
+            </TouchableOpacity>
+          </View>
+          <FlatList
+            data={recentlyViewed.slice(0, 8)}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(i) => i.id}
+            contentContainerStyle={{ paddingHorizontal: 20 }}
+            renderItem={({ item }) => (
+              <ProductCard
+                product={item}
+                compact
+                onAddToCart={(p) =>
+                  addItem({ productId: p.id, title: p.title, price: p.price, quantity: 1, image: p.image, vendorName: p.vendorName })
+                }
+              />
+            )}
+          />
+        </View>
+      )}
 
       {/* AI Pick banner */}
       <View style={[styles.aiPickBanner, { backgroundColor: colors.primary + "12", borderColor: colors.primary + "30" }]}>

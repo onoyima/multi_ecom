@@ -83,19 +83,35 @@ export default function AdminDashboard() {
       </View>
 
       {[
-        { title: "Vendor Management", items: ["Pending KYC (5)", "Suspend Vendor", "Commission Config", "Performance Scores"] },
-        { title: "Financial Controls", items: ["Escrow Overview", "Payout Processing", "Dispute Resolution", "Revenue Reports"] },
-        { title: "Platform Settings", items: ["Commission Rates", "Featured Listings", "AI Budget Control", "System Health"] },
+        { title: "Vendor Management", items: [
+          { label: "Pending KYC (5)", route: "/commissions" },
+          { label: "Suspend Vendor", route: "/commissions" },
+          { label: "Commission Config", route: "/commissions" },
+          { label: "Vendor Performance", route: "/commissions" },
+        ]},
+        { title: "Financial Controls", items: [
+          { label: "Escrow Overview", route: "/escrow" },
+          { label: "Payout Processing", route: "/payouts" },
+          { label: "Dispute Resolution", route: "/(admin)/disputes" },
+          { label: "Revenue Reports", route: "/commissions" },
+        ]},
+        { title: "Platform Management", items: [
+          { label: "Fraud Monitoring", route: "/(admin)/fraud" },
+          { label: "Content Moderation", route: "/(admin)/moderation" },
+          { label: "Commission Rates", route: "/commissions" },
+          { label: "System Health", route: "/(admin)/dashboard" },
+        ]},
       ].map((section) => (
         <View key={section.title} style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{section.title}</Text>
           <View style={styles.sectionItems}>
             {section.items.map((item) => (
               <TouchableOpacity
-                key={item}
+                key={item.label}
                 style={[styles.sectionItem, { borderColor: colors.border }]}
+                onPress={() => router.push(item.route as any)}
               >
-                <Text style={[styles.sectionItemText, { color: colors.foreground }]}>{item}</Text>
+                <Text style={[styles.sectionItemText, { color: colors.foreground }]}>{item.label}</Text>
                 <Feather name="chevron-right" size={15} color={colors.mutedForeground} />
               </TouchableOpacity>
             ))}

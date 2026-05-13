@@ -1,8 +1,9 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import {
   Alert,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -12,6 +13,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
+import { CURRENCIES, CurrencyCode, useCurrency } from "@/contexts/CurrencyContext";
 import { formatPrice } from "@/data/mockData";
 import { useColors } from "@/hooks/useColors";
 
@@ -54,6 +56,8 @@ export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, logout, switchRole } = useAuth();
+  const { currency, setCurrency, info } = useCurrency();
+  const [showCurrency, setShowCurrency] = useState(false);
   const topPad = Platform.OS === "web" ? 80 : insets.top;
 
   const handleLogout = () => {
@@ -128,35 +132,71 @@ export default function ProfileScreen() {
       {/* Menu Sections */}
       <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Shopping</Text>
-        <MenuItem icon="heart" label="Wishlist" badge="3" onPress={() => {}} />
+        <MenuItem icon="heart" label="Wishlist" badge="3" onPress={() => router.push("/(customer)/wishlist")} />
         <MenuItem icon="package" label="My Orders" onPress={() => router.push("/(customer)/orders")} />
-        <MenuItem icon="map-pin" label="Saved Addresses" onPress={() => {}} />
-        <MenuItem icon="tag" label="My Coupons" onPress={() => {}} />
+        <MenuItem icon="map-pin" label="Saved Addresses" onPress={() => router.push("/addresses")} />
+        <MenuItem icon="tag" label="My Coupons" onPress={() => router.push("/coupons" as any)} />
+        <MenuItem icon="repeat" label="Compare Products" onPress={() => router.push("/product-compare" as any)} />
+        <MenuItem icon="file-text" label="Order Templates" onPress={() => router.push("/order-templates" as any)} />
       </View>
 
       <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Account</Text>
-        <MenuItem icon="user" label="Personal Info" onPress={() => {}} />
-        <MenuItem icon="bell" label="Notifications" onPress={() => {}} />
-        <MenuItem icon="shield" label="KYC Verification" value={user?.kycStatus ?? "pending"} onPress={() => {}} />
-        <MenuItem icon="lock" label="Change Password" onPress={() => {}} />
+        <MenuItem icon="user" label="Personal Info" onPress={() => router.push("/profile-edit")} />
+        <MenuItem icon="dollar-sign" label="Currency" value={`${info.symbol} ${currency}`} onPress={() => setShowCurrency(true)} />
+        <MenuItem icon="bell" label="Notifications" onPress={() => router.push("/notifications")} />
+        <MenuItem icon="shield" label="KYC Verification" value={user?.kycStatus ?? "pending"} onPress={() => router.push("/kyc")} />
+        <MenuItem icon="lock" label="Change Password" onPress={() => router.push("/profile-edit")} />
+        <MenuItem icon="gift" label="Refer & Earn" onPress={() => router.push("/referral" as any)} />
+        <MenuItem icon="award" label="Loyalty Rewards" onPress={() => router.push("/loyalty" as any)} />
       </View>
 
       <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>AI Features</Text>
         <MenuItem icon="cpu" label="AI Shopping Assistant" onPress={() => router.push("/ai-chat")} />
-        <MenuItem icon="eye" label="Visual Search" onPress={() => router.push("/ai-chat")} />
+        <MenuItem icon="eye" label="Visual Search" onPress={() => router.push("/visual-search" as any)} />
       </View>
 
       <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Support</Text>
-        <MenuItem icon="help-circle" label="Help Center" onPress={() => {}} />
+        <MenuItem icon="help-circle" label="Help Center" onPress={() => router.push("/help" as any)} />
         <MenuItem icon="message-circle" label="Live Chat" onPress={() => {}} />
         <MenuItem icon="star" label="Rate App" onPress={() => {}} />
         <MenuItem icon="log-out" label="Sign Out" onPress={handleLogout} danger />
       </View>
 
       <Text style={[styles.version, { color: colors.mutedForeground }]}>ShopDrop v1.0.0</Text>
+
+      <Modal visible={showCurrency} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: colors.foreground }]}>Select Currency</Text>
+              <TouchableOpacity onPress={() => setShowCurrency(false)}>
+                <Feather name="x" size={22} color={colors.mutedForeground} />
+              </TouchableOpacity>
+            </View>
+            {(Object.values(CURRENCIES) as Array<{ code: CurrencyCode; symbol: string; name: string }>).map((c) => (
+              <TouchableOpacity
+                key={c.code}
+                style={[styles.currencyItem, { borderBottomColor: colors.border }]}
+                onPress={() => { setCurrency(c.code); setShowCurrency(false); }}
+              >
+                <Text style={[styles.currencySymbol, { color: currency === c.code ? colors.primary : colors.foreground }]}>
+                  {c.symbol}
+                </Text>
+                <View style={styles.currencyInfo}>
+                  <Text style={[styles.currencyCode, { color: colors.foreground }]}>{c.code}</Text>
+                  <Text style={[styles.currencyName, { color: colors.mutedForeground }]}>{c.name}</Text>
+                </View>
+                {currency === c.code && (
+                  <Feather name="check" size={18} color={colors.primary} />
+                )}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -228,4 +268,16 @@ const styles = StyleSheet.create({
   menuBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700" as const },
   menuChevron: {},
   version: { textAlign: "center", fontSize: 12, marginVertical: 16 },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+  modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
+  modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
+  modalTitle: { fontSize: 20, fontWeight: "700" as const },
+  currencyItem: {
+    flexDirection: "row", alignItems: "center", gap: 14,
+    paddingVertical: 14, borderBottomWidth: 0.5,
+  },
+  currencySymbol: { fontSize: 24, fontWeight: "700" as const, width: 36, textAlign: "center" },
+  currencyInfo: { flex: 1 },
+  currencyCode: { fontSize: 16, fontWeight: "600" as const },
+  currencyName: { fontSize: 12, marginTop: 2 },
 });

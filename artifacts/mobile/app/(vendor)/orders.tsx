@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +12,7 @@ const TABS = ["All", "Pending", "Processing", "Shipped", "Delivered"];
 
 export default function VendorOrders() {
   const colors = useColors();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState(0);
   const topPad = Platform.OS === "web" ? 80 : insets.top;
@@ -81,7 +83,7 @@ export default function VendorOrders() {
               ))}
             </View>
             <View style={[styles.orderFooter, { borderTopColor: colors.border }]}>
-              <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.muted }]}>
+              <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.muted }]} onPress={() => router.push(`/vendor-order/${item.id}`)}>
                 <Text style={[styles.actionBtnText, { color: colors.foreground }]}>
                   <Feather name="eye" size={13} /> View
                 </Text>

@@ -150,8 +150,11 @@ export default function VendorDashboard() {
         {[
           { icon: "plus-circle", label: "Add Product", action: () => router.push("/add-product") },
           { icon: "cpu", label: "AI Insights", action: () => router.push("/ai-chat") },
-          { icon: "download", label: "Bulk Import", action: () => {} },
-          { icon: "bar-chart-2", label: "Analytics", action: () => {} },
+          { icon: "alert-triangle", label: "Stock Alerts", action: () => router.push("/low-stock-alerts") },
+          { icon: "map-pin", label: "Shipping Zones", action: () => router.push("/shipping-zones") },
+          { icon: "camera", label: "Deliveries", action: () => router.push("/delivery-confirmation") },
+          { icon: "download", label: "Bulk Import", action: () => router.push("/bulk-upload" as any) },
+          { icon: "bar-chart-2", label: "Analytics", action: () => router.push("/seo-dashboard" as any) },
         ].map((a) => (
           <TouchableOpacity
             key={a.label}

@@ -87,7 +87,7 @@ export default function VendorProfileScreen() {
             <TouchableOpacity
               key={item.label}
               style={[styles.menuItem, { borderBottomColor: colors.border }]}
-              onPress={item.label === "Sign Out" ? handleLogout : item.label === "AI Vendor Assistant" ? () => router.push("/ai-chat") : () => {}}
+               onPress={item.label === "Sign Out" ? handleLogout : item.label === "AI Vendor Assistant" ? () => router.push("/ai-chat" as any) : item.label === "SEO Dashboard" ? () => router.push("/seo-dashboard" as any) : () => {}}
             >
               <Feather name={item.icon as any} size={18} color={(item as any).danger ? colors.destructive : colors.primary} />
               <Text style={[styles.menuLabel, { color: (item as any).danger ? colors.destructive : colors.foreground }]}>

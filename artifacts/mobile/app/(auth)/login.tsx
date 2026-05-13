@@ -119,6 +119,31 @@ export default function LoginScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* Social Login Buttons */}
+      <View style={styles.socialSection}>
+        <TouchableOpacity
+          style={[styles.socialBtn, { borderColor: colors.border, backgroundColor: colors.card }]}
+          onPress={() => Alert.alert("Google Sign-In", "Google OAuth coming soon!")}
+        >
+          <Feather name="globe" size={18} color="#EA4335" />
+          <Text style={[styles.socialBtnText, { color: colors.foreground }]}>Continue with Google</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.socialBtn, { borderColor: colors.border, backgroundColor: colors.card }]}
+          onPress={() => Alert.alert("Facebook Sign-In", "Facebook OAuth coming soon!")}
+        >
+          <Feather name="thumbs-up" size={18} color="#1877F2" />
+          <Text style={[styles.socialBtnText, { color: colors.foreground }]}>Continue with Facebook</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.socialBtn, { borderColor: colors.border, backgroundColor: colors.card }]}
+          onPress={() => Alert.alert("Apple Sign-In", "Apple OAuth coming soon!")}
+        >
+          <Feather name="smartphone" size={18} color={colors.foreground} />
+          <Text style={[styles.socialBtnText, { color: colors.foreground }]}>Continue with Apple</Text>
+        </TouchableOpacity>
+      </View>
+
       <View style={styles.divider}>
         <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
         <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>Quick Demo</Text>
@@ -191,6 +216,12 @@ const styles = StyleSheet.create({
     gap: 6, height: 46, borderRadius: 12, borderWidth: 1,
   },
   demoBtnText: { fontSize: 13, fontWeight: "600" as const },
+  socialSection: { gap: 10, marginBottom: 20 },
+  socialBtn: {
+    flexDirection: "row", alignItems: "center", justifyContent: "center",
+    gap: 10, height: 50, borderRadius: 14, borderWidth: 1,
+  },
+  socialBtnText: { fontSize: 15, fontWeight: "600" as const },
   footer: { flexDirection: "row", justifyContent: "center", marginTop: 8 },
   footerText: { fontSize: 14 },
   footerLink: { fontSize: 14, fontWeight: "600" as const },

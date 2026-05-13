@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Badge } from "@/components/Badge";
 import { useCart } from "@/contexts/CartContext";
+import { useRecentlyViewed } from "@/contexts/RecentlyViewedContext";
 import { PRODUCTS, formatPrice } from "@/data/mockData";
 import { useColors } from "@/hooks/useColors";
 
@@ -26,7 +27,12 @@ export default function ProductDetailScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { addItem } = useCart();
+  const { addView } = useRecentlyViewed();
   const product = PRODUCTS.find((p) => p.id === id);
+
+  React.useEffect(() => {
+    if (product) addView(product.id);
+  }, [product?.id]);
 
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
