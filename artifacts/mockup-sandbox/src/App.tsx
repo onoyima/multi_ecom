@@ -1,146 +1,83 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { useState } from "react";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { CartProvider } from "@/contexts/CartContext";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { Landing } from "@/pages/Landing";
+import { Login } from "@/pages/Login";
+import { Marketplace } from "@/pages/Marketplace";
+import { ProductDetail } from "@/pages/ProductDetail";
+import { Cart } from "@/pages/Cart";
+import { VendorDashboard } from "@/pages/VendorDashboard";
+import { AdminDashboard } from "@/pages/AdminDashboard";
+import { Wallet } from "@/pages/Wallet";
+import { Orders } from "@/pages/Orders";
+import { Toaster } from "@/components/ui/sonner";
 
-import { modules as discoveredModules } from "./.generated/mockup-components";
+type Page =
+  | { name: "landing" }
+  | { name: "login" }
+  | { name: "register" }
+  | { name: "marketplace" }
+  | { name: "product"; id: string }
+  | { name: "cart" }
+  | { name: "vendor" }
+  | { name: "admin" }
+  | { name: "wallet" }
+  | { name: "orders" };
 
-type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
+function AppContent() {
+  const [page, setPage] = useState<Page>({ name: "landing" });
+  const { isAuthenticated, user } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
 
-function _resolveComponent(
-  mod: Record<string, unknown>,
-  name: string,
-): ComponentType | undefined {
-  const fns = Object.values(mod).filter(
-    (v) => typeof v === "function",
-  ) as ComponentType[];
-  return (
-    (mod.default as ComponentType) ||
-    (mod.Preview as ComponentType) ||
-    (mod[name] as ComponentType) ||
-    fns[fns.length - 1]
-  );
-}
+  const navigate = (path: string) => {
+    if (path === "/marketplace" || path === "/") setPage({ name: "marketplace" });
+    else if (path === "/login") setPage({ name: "login" });
+    else if (path === "/register") setPage({ name: "register" });
+    else if (path === "/cart") setPage({ name: "cart" });
+    else if (path === "/vendor") setPage({ name: "vendor" });
+    else if (path === "/admin") setPage({ name: "admin" });
+    else if (path === "/wallet") setPage({ name: "wallet" });
+    else if (path === "/orders") setPage({ name: "orders" });
+    else if (path.startsWith("/product/")) setPage({ name: "product", id: path.replace("/product/", "") });
+    else if (path === "/landing") setPage({ name: "landing" });
+  };
 
-function PreviewRenderer({
-  componentPath,
-  modules,
-}: {
-  componentPath: string;
-  modules: ModuleMap;
-}) {
-  const [Component, setComponent] = useState<ComponentType | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const showLayout = page.name !== "landing" && page.name !== "login" && page.name !== "register";
 
-  useEffect(() => {
-    let cancelled = false;
-
-    setComponent(null);
-    setError(null);
-
-    async function loadComponent(): Promise<void> {
-      const key = `./components/mockups/${componentPath}.tsx`;
-      const loader = modules[key];
-      if (!loader) {
-        setError(`No component found at ${componentPath}.tsx`);
-        return;
-      }
-
-      try {
-        const mod = await loader();
-        if (cancelled) {
-          return;
-        }
-        const name = componentPath.split("/").pop()!;
-        const comp = _resolveComponent(mod, name);
-        if (!comp) {
-          setError(
-            `No exported React component found in ${componentPath}.tsx\n\nMake sure the file has at least one exported function component.`,
-          );
-          return;
-        }
-        setComponent(() => comp);
-      } catch (e) {
-        if (cancelled) {
-          return;
-        }
-
-        const message = e instanceof Error ? e.message : String(e);
-        setError(`Failed to load preview.\n${message}`);
-      }
+  const renderPage = () => {
+    switch (page.name) {
+      case "landing": return <Landing onNavigate={navigate} />;
+      case "login": return <Login onNavigate={navigate} />;
+      case "register": return <Login onNavigate={navigate} isRegister />;
+      case "marketplace": return <Marketplace onNavigate={navigate} searchQuery={searchQuery} onSearchChange={setSearchQuery} />;
+      case "product": return <ProductDetail id={page.id} onNavigate={navigate} />;
+      case "cart": return <Cart onNavigate={navigate} />;
+      case "vendor": return <VendorDashboard onNavigate={navigate} />;
+      case "admin": return <AdminDashboard onNavigate={navigate} />;
+      case "wallet": return <Wallet onNavigate={navigate} />;
+      case "orders": return <Orders onNavigate={navigate} />;
     }
+  };
 
-    void loadComponent();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [componentPath, modules]);
-
-  if (error) {
+  if (showLayout) {
     return (
-      <pre style={{ color: "red", padding: "2rem", fontFamily: "system-ui" }}>
-        {error}
-      </pre>
+      <AppLayout currentPath={"/" + page.name} onNavigate={navigate} onSearch={setSearchQuery}>
+        {renderPage()}
+      </AppLayout>
     );
   }
 
-  if (!Component) return null;
-
-  return <Component />;
+  return renderPage();
 }
 
-function getBasePath(): string {
-  return import.meta.env.BASE_URL.replace(/\/$/, "");
-}
-
-function getPreviewExamplePath(): string {
-  const basePath = getBasePath();
-  return `${basePath}/preview/ComponentName`;
-}
-
-function Gallery() {
+export default function App() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
-      <div className="text-center max-w-md">
-        <h1 className="text-2xl font-semibold text-gray-900 mb-3">
-          Component Preview Server
-        </h1>
-        <p className="text-gray-500 mb-4">
-          This server renders individual components for the workspace canvas.
-        </p>
-        <p className="text-sm text-gray-400">
-          Access component previews at{" "}
-          <code className="bg-gray-100 px-1.5 py-0.5 rounded text-gray-600">
-            {getPreviewExamplePath()}
-          </code>
-        </p>
-      </div>
-    </div>
+    <AuthProvider>
+      <CartProvider>
+        <AppContent />
+        <Toaster />
+      </CartProvider>
+    </AuthProvider>
   );
 }
-
-function getPreviewPath(): string | null {
-  const basePath = getBasePath();
-  const { pathname } = window.location;
-  const local =
-    basePath && pathname.startsWith(basePath)
-      ? pathname.slice(basePath.length) || "/"
-      : pathname;
-  const match = local.match(/^\/preview\/(.+)$/);
-  return match ? match[1] : null;
-}
-
-function App() {
-  const previewPath = getPreviewPath();
-
-  if (previewPath) {
-    return (
-      <PreviewRenderer
-        componentPath={previewPath}
-        modules={discoveredModules}
-      />
-    );
-  }
-
-  return <Gallery />;
-}
-
-export default App;

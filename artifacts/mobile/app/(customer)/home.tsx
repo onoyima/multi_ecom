@@ -2,6 +2,7 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import { Video } from "expo-av";
 import React, { useState } from "react";
 import {
   Dimensions,
@@ -21,7 +22,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useRecentlyViewed } from "@/contexts/RecentlyViewedContext";
 import { CATEGORIES, FEATURED_PRODUCTS, PRODUCTS, TRENDING_PRODUCTS, formatPrice } from "@/data/mockData";
 import { useColors } from "@/hooks/useColors";
-import { CATEGORY_IMAGES } from "@/constants/images";
+import { CATEGORY_IMAGES, ASSET_IMAGES } from "@/constants/images";
 
 const { width } = Dimensions.get("window");
 const CAT_CARD_W = 140;
@@ -44,6 +45,7 @@ const BANNERS = [
     cat: "Fashion",
     image: CATEGORY_IMAGES.fashion,
     overlay: "rgba(0,0,0,0.45)",
+    video: require("../../assets/gif_assets/black_friday_ad.mp4"),
   },
   {
     title: "Latest Tech\nGadgets",
@@ -52,6 +54,7 @@ const BANNERS = [
     cat: "Electronics",
     image: CATEGORY_IMAGES.electronics,
     overlay: "rgba(0,0,30,0.55)",
+    video: require("../../assets/gif_assets/futuristic_electronics_ad.mp4"),
   },
   {
     title: "Glow Up\nSkincare",
@@ -60,6 +63,34 @@ const BANNERS = [
     cat: "Beauty",
     image: CATEGORY_IMAGES.beauty,
     overlay: "rgba(60,0,60,0.4)",
+    video: require("../../assets/gif_assets/fresh_grocery_ad.mp4"),
+  },
+  {
+    title: "Cyber\nMonday Deals",
+    sub: "Massive savings on top brands.",
+    cta: "Shop Deals",
+    cat: "Electronics",
+    image: ASSET_IMAGES.cyberMonday,
+    overlay: "rgba(0,0,0,0.5)",
+    video: require("../../assets/gif_assets/electronics_advertise_ad.mp4"),
+  },
+  {
+    title: "Fresh\nFinds",
+    sub: "Discover new products daily.",
+    cta: "Explore Now",
+    cat: "Home",
+    image: ASSET_IMAGES.categories,
+    overlay: "rgba(0,0,0,0.4)",
+    video: require("../../assets/gif_assets/food_delivery_ad.mp4"),
+  },
+  {
+    title: "Cozy\nAutumn Wears",
+    sub: "Warm styles for the season.",
+    cta: "Shop Fashion",
+    cat: "Fashion",
+    image: ASSET_IMAGES.autumWears,
+    overlay: "rgba(40,20,0,0.5)",
+    video: require("../../assets/gif_assets/toys_ad.mp4"),
   },
 ];
 
@@ -126,19 +157,29 @@ export default function HomeScreen() {
         </View>
       </TouchableOpacity>
 
-      {/* Hero Banner — real image */}
+      {/* Hero Banner — video + image */}
       <View style={styles.bannerWrap}>
         <TouchableOpacity
           activeOpacity={0.95}
           onPress={() => setSelectedCat(banner.cat)}
           style={styles.bannerCard}
         >
-          <ImageBackground
-            source={banner.image}
-            style={styles.bannerBg}
-            imageStyle={{ borderRadius: 20 }}
-            resizeMode="cover"
-          >
+          <View style={[styles.bannerBg, { borderRadius: 20, overflow: "hidden" }]}>
+            {banner.video && (
+              <Video
+                source={banner.video}
+                style={StyleSheet.absoluteFill}
+                resizeMode="cover"
+                shouldPlay
+                isLooping
+                isMuted
+              />
+            )}
+            <Image
+              source={banner.image}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+            />
             <LinearGradient
               colors={[banner.overlay, "transparent"]}
               start={{ x: 0, y: 1 }}
@@ -158,7 +199,7 @@ export default function HomeScreen() {
                 <Feather name="arrow-right" size={14} color="#fff" />
               </View>
             </LinearGradient>
-          </ImageBackground>
+          </View>
         </TouchableOpacity>
 
         {/* Dots */}
@@ -305,6 +346,52 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
         </View>
+      </View>
+
+      {/* Image Showcase — using unused asset images */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <View style={styles.sectionTitleRow}>
+            <Feather name="image" size={16} color={colors.accent} />
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>In the Spotlight</Text>
+          </View>
+        </View>
+        <FlatList
+          data={[
+            { key: "watch", img: ASSET_IMAGES.watch, label: "Luxury Watches" },
+            { key: "perfume", img: ASSET_IMAGES.perfume, label: "Premium Fragrances" },
+            { key: "jewery", img: ASSET_IMAGES.jewery, label: "Stylish Jewelry" },
+            { key: "burger", img: ASSET_IMAGES.burger, label: "Gourmet Meals" },
+            { key: "gym", img: ASSET_IMAGES.gym, label: "Fitness Gear" },
+            { key: "toys", img: ASSET_IMAGES.toys, label: "Toys & Fun" },
+            { key: "footware", img: ASSET_IMAGES.footware, label: "Premium Footwear" },
+            { key: "furniture", img: ASSET_IMAGES.furniture, label: "Home Decor" },
+          ]}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(i) => i.key}
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+          renderItem={({ item }) => (
+            <TouchableOpacity style={{ width: 90, gap: 6 }} onPress={() => router.push("/(customer)/home")}>
+              <ImageBackground
+                source={item.img}
+                style={styles.showCircle}
+                imageStyle={{ borderRadius: 45 }}
+                resizeMode="cover"
+              >
+                <LinearGradient
+                  colors={["transparent", "rgba(0,0,0,0.5)"]}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 0, y: 1 }}
+                  style={{ flex: 1, borderRadius: 45 }}
+                />
+              </ImageBackground>
+              <Text style={[styles.showLabel, { color: colors.foreground }]} numberOfLines={1}>
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
       </View>
 
       {/* Trending */}
@@ -531,4 +618,6 @@ const styles = StyleSheet.create({
   productGrid: {
     flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 20, gap: 12,
   },
+  showCircle: { width: 90, height: 90, borderRadius: 45, overflow: "hidden" },
+  showLabel: { textAlign: "center", fontSize: 11 },
 });
